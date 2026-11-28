@@ -24,6 +24,15 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 
 ## M2 · The question bank
 
+- Dates worked: Nov 17, 2026
+- Goal: Build a question bank that can be searched and paged, with nested questions, choices, and safe cover uploads.
+- What I built: Added page/limit envelopes, allow-listed sorting, bound `ILIKE` search, question/choice associations, nested question routes, a cover-picture migration, and a Postman Question bank folder.
+- Problem I hit: The database already had question and choice tables, but the API had no models or nested routes for managing them.
+- How I solved it: Added Sequelize models and associations, then put question/choice writes in transactions. The question-set row is locked while content changes and while a game starts, so server-assigned positions stay unique and a used set cannot be edited concurrently.
+- Decision I made and why: Only the owner (or an admin) can change a set, and any set referenced by a game is frozen. This keeps the questions and answers consistent with a game already in progress or recorded.
+- Changes to my design set: Added a nullable `picture` field to question sets and serve uploaded covers under `/uploads`.
+- What I would explain to a classmate: Offset pagination computes `(page - 1) * limit`; a sort column must come from an allow-list because SQL identifiers cannot be parameterized, while search text is safely treated as a value. Eager loading retrieves a set and its questions/choices together instead of issuing a query for each row. Creating or replacing a question and its choices runs in one transaction, so either every row saves or none do. Uploads accept PNG/JPEG content up to 1 MB and are assigned server-generated filenames, so a client cannot choose the saved file name.
+
 ## M3 · Gameplay
 
 ## M4 · Automated tests and server preparation

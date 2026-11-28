@@ -1,6 +1,7 @@
 const sessionRepository = require('../repositories/session.repository');
 const playerRepository = require('../repositories/player.repository');
 const questionSetRepository = require('../repositories/question-set.repository');
+const { sequelize } = require('../models');
 const { notFound, forbidden, conflict } = require('../errors/app-error');
 const { constraintOf } = require('../errors/db-errors');
 
@@ -17,22 +18,27 @@ function randomCode() {
 }
 
 async function create(questionSetId, user) {
-  const questionSet = await questionSetRepository.findById(questionSetId);
-  if (!questionSet) {
-    throw notFound('QUESTION_SET_NOT_FOUND', `No question set has the id ${questionSetId}.`);
-  }
-  
-  const mayUse = questionSet.host_id === user.user_id || questionSet.is_public || user.role === 'ADMIN';
-  if (!mayUse) throw forbidden('This question set belongs to another host.');
-
   for (let attempt = 1; attempt <= 5; attempt += 1) {
     try {
-      return await sessionRepository.create({
-        question_set_id: questionSet.id,
-        host_id: user.user_id,
-        join_code: randomCode(),
-        status: 'WAITING',
-        duration_sec: 300,
+      return await sequelize.transaction(async (transaction) => {
+        const questionSet = await questionSetRepository.findById(questionSetId, {
+          transaction,
+          lock: transaction.LOCK.UPDATE,
+        });
+        if (!questionSet) {
+          throw notFound('QUESTION_SET_NOT_FOUND', `No question set has the id ${questionSetId}.`);
+        }
+
+        const mayUse = questionSet.host_id === user.user_id || questionSet.is_public || user.role === 'ADMIN';
+        if (!mayUse) throw forbidden('This question set belongs to another host.');
+
+        return sessionRepository.create({
+          question_set_id: questionSet.id,
+          host_id: user.user_id,
+          join_code: randomCode(),
+          status: 'WAITING',
+          duration_sec: 300,
+        }, transaction);
       });
     } catch (error) {
       if (constraintOf(error) !== 'game_sessions_join_code_key') throw error;

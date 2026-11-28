@@ -79,6 +79,20 @@ After `npm run db:reset`, the seeded demo accounts use this password:
 | GET | /question-sets/{id} | Read a specific question set by its ID | 200 |
 | PATCH | /question-sets/{id} | Update fields of a specific question set (Owner/Admin only) | 200 |
 | DELETE | /question-sets/{id} | Delete a specific question set (Owner/Admin only) | 204 |
+| GET | /question-sets/{id}/questions | List a set's questions and choices | 200 |
+| POST | /question-sets/{id}/questions | Add a question with its choices (Owner/Admin only) | 201 |
+| PATCH | /question-sets/{id}/questions/{questionId} | Update a question and/or its choices | 200 |
+| DELETE | /question-sets/{id}/questions/{questionId} | Delete a question | 204 |
+| PUT | /question-sets/{id}/cover | Upload one PNG/JPEG cover (max 1 MB) | 200 |
+
+Question-set and question lists accept `page` (default 1), `limit` (default 10,
+maximum 50), and an allow-listed `sort` column. They return `{ data, meta }`;
+`q` searches text without interpolating it into SQL. `GET /question-sets/{id}?include=questions`
+eager-loads the set's questions and choices. Once a game session references a
+question set, its metadata, questions, choices, and cover are frozen.
+
+Generate the Postman upload fixtures before running that collection with
+`node postman/fixtures/generate-fixtures.js`.
 
 ### Module 2: Game Sessions and Joining
 | Method | Path | Purpose | Success |

@@ -2240,6 +2240,509 @@
           "response": []
         }
       ]
+    },
+    {
+      "name": "Question bank",
+      "item": [
+        {
+          "name": "Log in as host",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"login succeeds\", () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set(\"hostToken\", pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"school_id\":\"2099-0001\",\"password\":\"ReachfortheStars\"}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Log in as player",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"login succeeds\", () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set(\"playerToken\", pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"school_id\":\"2099-1001\",\"password\":\"ReachfortheStars\"}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Create question set",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"set created\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"bankSetId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"title\":\"Postman Question Bank\",\"subject\":\"API\"}"
+            },
+            "url": "{{baseUrl}}/question-sets"
+          }
+        },
+        {
+          "name": "Offset paging",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"paged list uses envelope\", () => { pm.response.to.have.status(200); const body = pm.response.json(); pm.expect(body.data).to.be.an(\"array\"); pm.expect(body.meta).to.include.all.keys(\"page\", \"limit\", \"total\", \"pages\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/question-sets?page=2&limit=1&sort=title&order=asc"
+          }
+        },
+        {
+          "name": "An empty page still returns 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"empty page has a 200 envelope\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().data).to.be.empty; pm.expect(pm.response.json().meta.page).to.eql(99999); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/question-sets?page=99999&limit=1"
+          }
+        },
+        {
+          "name": "Empty search",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"empty search returns envelope\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().data).to.be.an(\"array\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/question-sets?q="
+          }
+        },
+        {
+          "name": "Reject bad sort",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"bad sort is rejected\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/question-sets?sort=password_hash"
+          }
+        },
+        {
+          "name": "Eager-load questions and choices",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"set includes questions\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().questions).to.be.an(\"array\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/question-sets/{{bankSetId}}?include=questions"
+          }
+        },
+        {
+          "name": "Create a question",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"question and choices created\", () => { pm.response.to.have.status(201); pm.expect(pm.response.json().position).to.eql(1); pm.expect(pm.response.json().choices).to.have.length(2); });",
+                  "pm.collectionVariables.set(\"bankQuestionId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"text\":\"Which planet is known as the Red Planet?\",\"choices\":[{\"text\":\"Mars\",\"is_correct\":true},{\"text\":\"Venus\",\"is_correct\":false}]}"
+            },
+            "url": "{{baseUrl}}/question-sets/{{bankSetId}}/questions"
+          }
+        },
+        {
+          "name": "Eager-load the question and its choices",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"set includes its question and choices\", () => { pm.response.to.have.status(200); const questions = pm.response.json().questions; pm.expect(questions).to.have.length(1); pm.expect(questions[0].choices).to.have.length(2); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/question-sets/{{bankSetId}}?include=questions"
+          }
+        },
+        {
+          "name": "Reject two correct choices",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"two correct choices are rejected\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"text\":\"Invalid question\",\"choices\":[{\"text\":\"First\",\"is_correct\":true},{\"text\":\"Second\",\"is_correct\":true}]}"
+            },
+            "url": "{{baseUrl}}/question-sets/{{bankSetId}}/questions"
+          }
+        },
+        {
+          "name": "Player cannot add a question",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"player is forbidden\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{playerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"text\":\"Player question\",\"choices\":[{\"text\":\"A\",\"is_correct\":true},{\"text\":\"B\",\"is_correct\":false}]}"
+            },
+            "url": "{{baseUrl}}/question-sets/{{bankSetId}}/questions"
+          }
+        },
+        {
+          "name": "Upload a PNG cover",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"PNG cover accepted\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().picture).to.include(\"/uploads/covers/\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "cover",
+                  "type": "file",
+                  "src": "postman/fixtures/cover.png"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/question-sets/{{bankSetId}}/cover"
+          }
+        },
+        {
+          "name": "Reject a non-image upload",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"wrong type is rejected\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "cover",
+                  "type": "file",
+                  "src": "postman/fixtures/not-a-picture.txt"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/question-sets/{{bankSetId}}/cover"
+          }
+        },
+        {
+          "name": "Reject a cover over 1 MB",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"oversized file is rejected\", () => { pm.response.to.have.status(413); pm.expect(pm.response.json().error.code).to.eql(\"FILE_TOO_LARGE\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "cover",
+                  "type": "file",
+                  "src": "postman/fixtures/too-large.png"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/question-sets/{{bankSetId}}/cover"
+          }
+        },
+        {
+          "name": "Start a game with the set",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"game started\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"question_set_id\":{{bankSetId}}}"
+            },
+            "url": "{{baseUrl}}/sessions"
+          }
+        },
+        {
+          "name": "Editing a set in use returns 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"used set is frozen\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"title\":\"Changed after game\"}"
+            },
+            "url": "{{baseUrl}}/question-sets/{{bankSetId}}"
+          }
+        }
+      ]
     }
   ],
   "event": [
@@ -2309,6 +2812,14 @@
     },
     {
       "key": "credentialError",
+      "value": ""
+    },
+    {
+      "key": "bankSetId",
+      "value": ""
+    },
+    {
+      "key": "bankQuestionId",
       "value": ""
     }
   ]

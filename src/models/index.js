@@ -14,12 +14,18 @@ const sequelize = new Sequelize(
 // 1. Load models
 const User = require('./user')(sequelize, DataTypes);
 const QuestionSet = require('./question-set')(sequelize, DataTypes);
+const Question = require('./question')(sequelize, DataTypes);
+const Choice = require('./choice')(sequelize, DataTypes);
 const GameSession = require('./game-session')(sequelize, DataTypes);
 const Player = require('./player')(sequelize, DataTypes);
 
 // 2. Define Associations (ERD Relationships)
 User.hasMany(QuestionSet, { foreignKey: 'host_id' });
 QuestionSet.belongsTo(User, { foreignKey: 'host_id', as: 'host' });
+QuestionSet.hasMany(Question, { foreignKey: 'question_set_id', as: 'questions' });
+Question.belongsTo(QuestionSet, { foreignKey: 'question_set_id', as: 'questionSet' });
+Question.hasMany(Choice, { foreignKey: 'question_id', as: 'choices' });
+Choice.belongsTo(Question, { foreignKey: 'question_id', as: 'question' });
 
 User.hasMany(GameSession, { foreignKey: 'host_id' });
 GameSession.belongsTo(User, { foreignKey: 'host_id', as: 'host' });
@@ -37,6 +43,8 @@ module.exports = {
   DataTypes,
   User,
   QuestionSet,
+  Question,
+  Choice,
   GameSession,
   Player,
 };

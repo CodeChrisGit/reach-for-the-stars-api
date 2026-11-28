@@ -1,4 +1,4 @@
-const { body, param } = require('express-validator');
+const { body, param, query } = require('express-validator');
 
 const idParam = param('id')
   .isInt({ min: 1 }).withMessage('id must be a positive whole number')
@@ -49,4 +49,8 @@ const updateRules = [
   }),
 ];
 
-module.exports = { idParam, createRules, updateRules };
+const includeRules = [
+  query('include').optional().isIn(['questions']).withMessage('include must be questions'),
+];
+
+module.exports = { idParam, createRules, updateRules, includeRules };
