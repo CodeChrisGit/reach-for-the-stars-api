@@ -99,6 +99,15 @@ test('serves choices without sending correctness flags', async () => {
   expect(question.choices.some((choice) => Object.hasOwn(choice, 'is_correct'))).toBe(false);
 });
 
+test('refuses to record an answer from a user without a seat', async () => {
+  setup();
+  repository.findPlayerForUpdate.mockResolvedValue(null);
+
+  await expect(gameplayService.submitAnswer('123456', 77, 101, 201))
+    .rejects.toMatchObject({ status: 403, code: 'FORBIDDEN' });
+  expect(repository.createAnswer).not.toHaveBeenCalled();
+});
+
 test('consumes Double Star and reports the committed score once', async () => {
   const { player } = setup({ doubleStar: true });
 
