@@ -32,6 +32,7 @@ npm run db:create     (first time only)
 npm run db:migrate
 npm run db:seed
 npm run db:check
+npm test
 npm run dev
 ```
 
@@ -46,7 +47,16 @@ npm run dev
 | DB_NAME | your_game_slug | Database name: your game slug, with underscores |
 | DB_USER | postgres | Database user |
 | DB_PASSWORD | (your own) | Database password. Never commit this. |
+| DATABASE_URL | (optional) | PostgreSQL connection string; when set, the five `DB_*` connection keys are not required. |
+| DB_SSL | false | Set to `true` to require TLS for PostgreSQL connections. |
 | HUB_API_KEY | dev-hub-key | Key the Library Game Hub sends to read results. The library gives the real one at deployment. |
+| JWT_SECRET | (generated) | Secret used to sign login tokens. |
+| CORS_ORIGINS | http://localhost:5173 | Comma-separated browser origins allowed to read API responses. |
+
+`npm test` builds and seeds a separate `<DB_NAME>_test` database; it does not use
+the development database. For a hosted start, `npm run start:render` runs pending
+migrations, creates the configured admin account if needed, and starts the API
+without loading demo seed data.
 
 ## Endpoints (Hub Contract v1.2)
 
