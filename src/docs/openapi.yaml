@@ -388,3 +388,179 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+  /sessions/{code}:
+    patch:
+      tags:
+        - Gameplay
+      summary: Start or close a game, or advance the host's session position
+      description: Starting sets the session position to 1 and starts the server-owned round timer. Player progress remains independent.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^[1-9][0-9]{5}$"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                status:
+                  type: string
+                  enum: [RUNNING, CLOSED]
+                current_position:
+                  type: integer
+                  minimum: 1
+                  description: Must be exactly the next session position.
+      responses:
+        "200":
+          description: Updated session state
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          description: NOT_NEXT_QUESTION, NO_MORE_QUESTIONS, or an invalid status change
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /sessions/{code}/question:
+    get:
+      tags:
+        - Gameplay
+      summary: Get the caller's current question
+      description: Returns only question text and choices. Correctness is never sent before answer submission.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^[1-9][0-9]{5}$"
+      responses:
+        "200":
+          description: Current question and choices (no is_correct property)
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          description: The game ended, chest is pending, or the player finished
+  /sessions/{code}/answers:
+    post:
+      tags:
+        - Gameplay
+      summary: Submit one answer for the current question
+      description: The server measures time, checks correctness, and updates score and progression in one locked transaction.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^[1-9][0-9]{5}$"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [question_id, choice_id]
+              properties:
+                question_id:
+                  type: integer
+                  minimum: 1
+                choice_id:
+                  type: integer
+                  nullable: true
+                  minimum: 1
+                  description: Null records a timeout.
+      responses:
+        "200":
+          description: Answer result, score update, and the next question when available
+        "400":
+          description: Invalid request or choice not belonging to the current question
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          description: The game is not running, the question is not current, or an answer already exists
+  /sessions/{code}/chest:
+    post:
+      tags:
+        - Gameplay
+      summary: Open a pending Mystery Chest
+      description: Only the selected reward is revealed; the other server-stored rewards remain hidden.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^[1-9][0-9]{5}$"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [chest_index]
+              properties:
+                chest_index:
+                  type: integer
+                  minimum: 0
+                  maximum: 2
+      responses:
+        "200":
+          description: Selected reward and the next question
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          description: No pending chest or the game is no longer running
+  /sessions/{code}/leaderboard:
+    get:
+      tags:
+        - Gameplay
+      summary: Get a live or final leaderboard
+      description: Orders by stars, correct answers, and average correct-answer time. Competition ties share ranks.
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^[1-9][0-9]{5}$"
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 10
+      responses:
+        "200":
+          description: Ranked players and completion state
+        "404":
+          $ref: "#/components/responses/NotFound"

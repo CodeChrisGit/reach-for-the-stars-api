@@ -88,10 +88,28 @@ After `npm run db:reset`, the seeded demo accounts use this password:
 | PATCH | /sessions/{code} | Change the game session status (e.g., LOBBY -> RUNNING -> CLOSED) | 200 |
 | POST | /sessions/{code}/players | Join a game session or rejoin with the same seat (Any account) | 201 / 200 |
 | GET | /sessions/{code}/players | List participants, nicknames, and current scores in a session | 200 |
+| GET | /sessions/{code}/question | Read the caller's active question and choices (no correctness flags) | 200 |
+| POST | /sessions/{code}/answers | Submit only `question_id` and `choice_id` (or `null` on timeout) | 200 |
+| POST | /sessions/{code}/chest | Open a pending Mystery Chest with `chest_index` from 0 to 2 | 200 |
+| GET | /sessions/{code}/leaderboard?limit=10 | View live or final competition-ranked scores | 200 |
+
+Gameplay requests use server timestamps. An answer is accepted once per player/question; a
+question timeout, wrong answer, or duplicate submission is evaluated by the API, not by client
+timestamps or score fields. The round runs for the session's `duration_sec` (300 seconds by
+default), and each player progresses independently with their own question timer.
+
+Correct answers earn one star, or two while Double Star is active. A fifth consecutive correct
+answer pauses the player's next question until a Mystery Chest is opened. A wrong answer or
+timeout removes one star (never below zero) and resets the streak unless a Protection Card is
+consumed. The leaderboard orders by stars, correct answers, then average correct-answer time;
+equal values share a competition rank (1, 1, 3).
 
 ## What "completed" means in my game
 
-A player completed the game when they answered every question of the session's question set (number of answers = number of questions). A timeout counts as an answer. Players who stopped early get completed: false and rank: null
+A player completed the game when they answered every question of the session's question set
+(number of answers = number of questions). A timeout counts as an answer. Players who stopped
+early get `completed: false` and `rank: null` in `/results`; the gameplay leaderboard includes
+all seated players.
 
 ## Tables
 
