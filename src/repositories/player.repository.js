@@ -1,11 +1,11 @@
 const { Player } = require('../models');
 
-function findSeat(sessionId, userId) {
-  return Player.findOne({ where: { session_id: sessionId, user_id: userId } });
+function findSeat(sessionId, userId, transaction) {
+  return Player.findOne({ where: { session_id: sessionId, user_id: userId }, transaction });
 }
 
-function countBySession(sessionId) {
-  return Player.count({ where: { session_id: sessionId } });
+function countBySession(sessionId, transaction) {
+  return Player.count({ where: { session_id: sessionId }, transaction });
 }
 
 function listBySession(sessionId) {
@@ -16,8 +16,8 @@ function listBySession(sessionId) {
   });
 }
 
-function create(data) {
-  return Player.create(data);
+function create(data, transaction) {
+  return Player.create(data, { transaction });
 }
 
 module.exports = { findSeat, countBySession, listBySession, create };

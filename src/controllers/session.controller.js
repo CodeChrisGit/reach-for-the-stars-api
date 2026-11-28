@@ -7,6 +7,10 @@ function sessionToJson(session) {
     status: sessionService.toApiStatus(session.status),
     question_set_id: session.question_set_id,
     host_id: session.host_id,
+    current_position: session.current_position,
+    duration_sec: session.duration_sec,
+    started_at: session.started_at,
+    ends_at: session.ends_at,
     created_at: session.created_at,
   };
 }
@@ -24,9 +28,8 @@ async function get(req, res) {
 }
 
 async function changeStatus(req, res) {
-  const { code } = matchedData(req, { locations: ['params'] });
-  const { status } = matchedData(req, { locations: ['body'] });
-  const session = await sessionService.changeStatus(code, status, req.user);
+  const { code, ...changes } = matchedData(req, { locations: ['params', 'body'] });
+  const session = await sessionService.changeStatus(code, changes, req.user);
   res.status(200).json(sessionToJson(session));
 }
 
