@@ -79,20 +79,6 @@ After `npm run db:reset`, the seeded demo accounts use this password:
 | GET | /question-sets/{id} | Read a specific question set by its ID | 200 |
 | PATCH | /question-sets/{id} | Update fields of a specific question set (Owner/Admin only) | 200 |
 | DELETE | /question-sets/{id} | Delete a specific question set (Owner/Admin only) | 204 |
-| GET | /question-sets/{id}/questions | List a set's questions and choices | 200 |
-| POST | /question-sets/{id}/questions | Add a question with its choices (Owner/Admin only) | 201 |
-| PATCH | /question-sets/{id}/questions/{questionId} | Update a question and/or its choices | 200 |
-| DELETE | /question-sets/{id}/questions/{questionId} | Delete a question | 204 |
-| PUT | /question-sets/{id}/cover | Upload one PNG/JPEG cover (max 1 MB) | 200 |
-
-Question-set and question lists accept `page` (default 1), `limit` (default 10,
-maximum 50), and an allow-listed `sort` column. They return `{ data, meta }`;
-`q` searches text without interpolating it into SQL. `GET /question-sets/{id}?include=questions`
-eager-loads the set's questions and choices. Once a game session references a
-question set, its metadata, questions, choices, and cover are frozen.
-
-Generate the Postman upload fixtures before running that collection with
-`node postman/fixtures/generate-fixtures.js`.
 
 ### Module 2: Game Sessions and Joining
 | Method | Path | Purpose | Success |
@@ -105,11 +91,23 @@ Generate the Postman upload fixtures before running that collection with
 
 ## What "completed" means in my game
 
-[One or two sentences: when does a player count as having completed a game? For example: "A player completed the game when they answered every question, even if some answers were wrong or timed out."]
+A player completed the game when they answered every question of the session's question set (number of answers = number of questions). A timeout counts as an answer. Players who stopped early get completed: false and rank: null
 
 ## Tables
 
-[List your tables, one line each, in the order of your migrations.]
+## Database Schema
+
+| Table | Purpose |
+| :--- | :--- |
+| `users` | Hosts and players' accounts, with a role (HOST or PLAYER), per Design Change Notice 01 |
+| `question_sets` | A host's reusable set of questions |
+| `questions` | Questions of a set, with position and time limit |
+| `choices` | Answer options of a question; one is correct |
+| `sessions` | One hosted game: join code, status, timer |
+| `session_players` | A user's seat in a session, with stars and streaks; UNIQUE (session_id, user_id) |
+| `answers` | One player's answer to one question |
+| `chest_offers` | A Mystery Chest earned on a 5-streak |
+| `chest_slots` | The three rewards inside a chest offer |
 
 ## Database scripts
 
