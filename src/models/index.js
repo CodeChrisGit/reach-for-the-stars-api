@@ -4,12 +4,15 @@ const { Sequelize, DataTypes } = require('sequelize');
 const env = require('../config/env');
 const dbConfig = require('../config/database')[env.nodeEnv];
 
-const sequelize = new Sequelize(
-  dbConfig.database,
-  dbConfig.username,
-  dbConfig.password,
-  dbConfig
-);
+const { use_env_variable: useEnvVariable, ...sequelizeOptions } = dbConfig;
+const sequelize = useEnvVariable
+  ? new Sequelize(process.env[useEnvVariable], sequelizeOptions)
+  : new Sequelize(
+    dbConfig.database,
+    dbConfig.username,
+    dbConfig.password,
+    sequelizeOptions
+  );
 
 // 1. Load models
 const User = require('./user')(sequelize, DataTypes);

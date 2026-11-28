@@ -4,8 +4,10 @@
   "description": "Reach for the Stars is a library-hosted multiplayer trivia tournament where players independently answer educational questions, earn stars, use strategic mystery-chest rewards, and compete to finish with the highest score before the round timer ends. (CS 313 Software Engineering 1)",
   "main": "src/server.js",
   "scripts": {
-    "test": "jest",
+    "test": "jest --runInBand",
+    "test:coverage": "jest --runInBand --coverage",
     "start": "node src/server.js",
+    "start:render": "sequelize-cli db:migrate && node scripts/create-admin.js && node src/server.js",
     "dev": "node --watch src/server.js",
     "db:create": "sequelize-cli db:create",
     "db:migrate": "sequelize-cli db:migrate",
@@ -42,5 +44,17 @@
     "jest": "^30.5.2",
     "sequelize-cli": "^6.6.5",
     "supertest": "^7.3.2"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "globalSetup": "./tests/setup/global-setup.js",
+    "collectCoverageFrom": [
+      "src/**/*.js",
+      "!src/server.js"
+    ],
+    "coverageReporters": [
+      "text-summary",
+      "html"
+    ]
   }
 }
