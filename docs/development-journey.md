@@ -35,6 +35,10 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 
 ## M3 · Gameplay
 
+- What I built: Added per-player question progression and server-side timers, transactional answer evaluation, star/streak and single-use buff rules, hidden server-generated Mystery Chest rewards, and competition-ranked leaderboards. Game sessions now start a bounded round timer; expired questions time out on reconnect, and expired rounds close before accepting another answer.
+- Decision I made and why: A player completes the game after one recorded answer (including a timeout) for every question. The leaderboard ranks by stars, correct answers, and average correct-answer time; `/results` uses the same tie-breaks while assigning ranks only to completed players.
+- What I would explain to a classmate: The browser submits only the question and choice identifiers. The API locks the session and player rows, measures elapsed time itself, records the answer and score atomically, and never includes `is_correct` in the question response.
+
 ## M4 · Automated tests and server preparation
 
 ## M5 · API documentation and deployment

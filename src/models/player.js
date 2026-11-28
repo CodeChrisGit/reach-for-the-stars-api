@@ -31,6 +31,10 @@ module.exports = (sequelize, DataTypes) => {
     protection_ready: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
     current_question_id: { type: DataTypes.INTEGER, allowNull: true },
     question_served_at: { type: DataTypes.DATE, allowNull: true },
+    current_position: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
+    question_started_at: { type: DataTypes.DATE, allowNull: true },
+    pending_chest: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+    finished_at: { type: DataTypes.DATE, allowNull: true },
     joined_at: { type: DataTypes.DATE, allowNull: false, defaultValue: DataTypes.NOW },
   }, {
     tableName: 'players',

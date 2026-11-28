@@ -34,6 +34,7 @@ async function findFinishedGamePlayers(since) {
   const sql = `
     SELECT s.join_code AS session_code, s.started_at, s.ended_at,
            u.school_id, p.nickname, p.stars AS score,
+           p.correct_count, p.total_answer_ms,
            (SELECT COUNT(*) FROM answers a WHERE a.player_id = p.id)
              = (SELECT COUNT(*) FROM questions q WHERE q.question_set_id = s.question_set_id) AS completed
     FROM game_sessions s
