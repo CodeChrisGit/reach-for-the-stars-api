@@ -9,6 +9,8 @@ test('GET /health answers 200 with the database up', async () => {
   const res = await request(app).get('/api/v1/health');
   expect(res.status).toBe(200);
   expect(res.body.database).toBe('up');
+  expect(res.headers['cross-origin-resource-policy']).toBe('cross-origin');
+  expect(app.get('trust proxy')).toBe(1);
 });
 
 test('an unknown address answers 404 in the error format', async () => {
