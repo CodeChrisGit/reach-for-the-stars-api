@@ -16,6 +16,7 @@ async function main() {
   const [, created] = await User.findOrCreate({
     where: { school_id: schoolId },
     defaults: {
+      username: process.env.ADMIN_USERNAME || 'sampleuser',
       full_name: 'Library Administrator',
       email: `${schoolId}@admin.invalid`,
       role: 'ADMIN',
