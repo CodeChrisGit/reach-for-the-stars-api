@@ -58,6 +58,24 @@ the development database. For a hosted start, `npm run start:render` runs pendin
 migrations, creates the configured admin account if needed, and starts the API
 without loading demo seed data.
 
+## How to run the tests
+
+Run all unit and HTTP tests:
+
+```sh
+npm test
+```
+
+Run the same suite with line, branch, function, and statement coverage:
+
+```sh
+npm run test:coverage
+```
+
+Jest recreates and seeds the separate test database before each run. Coverage is
+reported in the terminal and saved under `coverage/`; it measures executed code,
+not whether that code is correct.
+
 ## Endpoints (Hub Contract v1.2)
 
 Base URL: `http://localhost:3001/api/v1`

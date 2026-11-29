@@ -1,6 +1,6 @@
 // Week 15: the API documentation.
 //   GET /api/v1/openapi.json   the OpenAPI 3 document (for tools, the Hub, SE2)
-//   GET /api/v1/docs           Swagger UI: read it and try every endpoint in the browser
+//   GET /api/v1/docs           Swagger UI: inspect and try every endpoint in the browser
 const fs = require('fs');
 const path = require('path');
 const { Router } = require('express');
@@ -14,6 +14,6 @@ spec.info.version = pkg.version;       // one version number, kept in package.js
 
 const router = Router();
 router.get('/openapi.json', (req, res) => res.json(spec));
-router.use('/docs', swaggerUi.serve, swaggerUi.setup(spec, { customSiteTitle: 'AklatArena API docs' }));
+router.use('/docs', swaggerUi.serve, swaggerUi.setup(spec, { customSiteTitle: 'Reach for the Stars API docs' }));
 
 module.exports = router;

@@ -41,6 +41,15 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 
 ## M4 · Automated tests and server preparation
 
+- Dates worked: Nov 29, 2026
+- Goal: Build a repeatable test suite that protects the API and prepare a safe hosted start.
+- What I built: Added unit coverage for scoring boundaries, login failure parity, and rejecting answers from players without seats. Added Supertest coverage for authentication, users, question sets, questions, sessions/gameplay, and Hub results, including structured error codes. Configured Jest to recreate a dedicated `_test` database, added CORS and Helmet middleware, PostgreSQL URL/TLS configuration, and a Render start command.
+- Evidence: `npm test` passes 62 tests; `npm run test:coverage` reports 79.28% line coverage.
+- Problem I hit: The CORS test failed because the app did not install CORS middleware, and the test suite did not yet have API tests for the feature modules.
+- How I solved it: Added an origin allowlist and security headers, then tested both successful requests and important failures through Supertest. Jest now runs the existing global database setup against the test database.
+- Decision I made and why: Test cases create unique account and question-set data rather than relying on fixed auto-increment IDs, so reruns do not depend on database history.
+- What I would explain to a classmate: Unit tests isolate business rules with mocked repositories; HTTP tests send real requests through Express to the separately seeded test database. Coverage reports what ran, not whether the behavior is correct.
+
 ## M5 · API documentation and deployment
 
 ## M6 · The SE1 portfolio and the release

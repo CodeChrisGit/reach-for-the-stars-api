@@ -16,11 +16,22 @@ test('every documented operation has a summary and at least one response', async
   const operations = Object.entries(body.paths).flatMap(([url, item]) => Object.entries(item)
     .filter(([verb]) => ['get', 'post', 'put', 'patch', 'delete'].includes(verb))
     .map(([verb, op]) => ({ name: `${verb.toUpperCase()} ${url}`, op })));
-  expect(operations.length).toBeGreaterThanOrEqual(15);
+  expect(operations.length).toBeGreaterThanOrEqual(25);
   operations.forEach(({ name, op }) => {
-    expect({ name, summary: Boolean(op.summary) }).toEqual({ name, summary: true });
+    expect({ name, summary: Boolean(op.summary), tags: Array.isArray(op.tags) }).toEqual({
+      name,
+      summary: true,
+      tags: true,
+    });
     expect(Object.keys(op.responses || {}).length).toBeGreaterThan(0);
+    expect(Object.keys(op.responses).some((status) => /^2\d\d$/.test(status))).toBe(true);
   });
+  expect(JSON.stringify(body)).not.toMatch(/CHANGE_ME/i);
+  expect(body.components.schemas).toHaveProperty('QuestionSet');
+  expect(body.components.schemas).toHaveProperty('Question');
+  expect(body.components.schemas).toHaveProperty('GameSession');
+  expect(body.paths['/question-sets'].get.security).toEqual([{ bearerAuth: [] }]);
+  expect(body.paths['/sessions/{code}/question'].get.security).toEqual([{ bearerAuth: [] }]);
 });
 
 test('GET /docs/ shows Swagger UI', async () => {
