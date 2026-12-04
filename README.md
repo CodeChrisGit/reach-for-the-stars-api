@@ -1,4 +1,6 @@
 # Reach for the Stars API
+    
+[![CS 313 check](https://github.com/CodeChrisGit/reach-for-the-stars-api/actions/workflows/check.yml/badge.svg)](https://github.com/CodeChrisGit/reach-for-the-stars-api/actions/workflows/check.yml)
 
 Backend API for **Reach for the Stars**, a tournament game for the SorSU Bulan Campus library.
 CS 313 Software Engineering 1, A.Y. 2026-2027.
@@ -7,6 +9,11 @@ CS 313 Software Engineering 1, A.Y. 2026-2027.
 - Group and game concept: Group 5
 
 This is my own build of my group's game concept. Every commit in this repository was made by me, with Git, on my own computer or in my own Codespace.
+
+Live API:
+https://reach-for-the-stars-api-k4pj.onrender.com/api/v1
+
+Interactive API documentation: [Swagger UI at /docs/](https://reach-for-the-stars-api-k4pj.onrender.com/api/v1/docs/)
 
 ## Tech stack
 
@@ -57,6 +64,22 @@ npm run dev
 the development database. For a hosted start, `npm run start:render` runs pending
 migrations, creates the configured admin account if needed, and starts the API
 without loading demo seed data.
+
+## Deploying to Render
+
+The repository includes a [Render Blueprint](./render.yaml) that creates a free
+Node.js web service and PostgreSQL database in the Singapore region.
+
+1. Push the repository to GitHub.
+2. In Render, choose **New > Blueprint** and connect this repository.
+3. Set the `HUB_API_KEY`, `CORS_ORIGINS`, `ADMIN_SCHOOL_ID`, and
+   `ADMIN_PASSWORD` environment variables when prompted.
+4. Deploy the Blueprint. Render uses `npm ci`, then runs
+   `npm run start:render`, which applies migrations and creates the admin
+   account before starting the server.
+
+The service health check is `/api/v1/health`; the deployed Swagger UI is at
+[`/api/v1/docs/`](https://reach-for-the-stars-api-k4pj.onrender.com/api/v1/docs/).
 
 ## How to run the tests
 
