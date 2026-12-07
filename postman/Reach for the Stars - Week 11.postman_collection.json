@@ -249,13 +249,32 @@
           "name": "Register (role request is ignored)",
           "event": [
             {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var runId = Date.now().toString() + Math.floor(Math.random() * 1000000).toString();",
+                  "var schoolId = Math.floor(Math.random() * 100000000).toString().padStart(8, \"0\");",
+                  "var duplicateSchoolId = Math.floor(Math.random() * 100000000).toString().padStart(8, \"0\");",
+                  "pm.collectionVariables.set(\"testSchoolId\", schoolId.slice(0, 4) + \"-\" + schoolId.slice(4));",
+                  "pm.collectionVariables.set(\"duplicateSchoolId\", duplicateSchoolId.slice(0, 4) + \"-\" + duplicateSchoolId.slice(4));",
+                  "pm.collectionVariables.set(\"testEmail\", \"postman.player.\" + runId + \"@demo.test\");",
+                  "pm.collectionVariables.set(\"testEmailSuffix\", runId);",
+                  "pm.collectionVariables.unset(\"registeredUserId\");"
+                ]
+              }
+            },
+            {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"status is 201\", function () { pm.response.to.have.status(201); });",
-                  "pm.collectionVariables.set(\"registeredUserId\", pm.response.json().user.user_id);",
-                  "pm.test(\"registration forces PLAYER and never returns a hash\", function () { pm.expect(pm.response.json().user.role).to.eql(\"PLAYER\"); pm.expect(pm.response.text()).not.to.match(/password_hash|\\$2[aby]\\$/i); });"
+                  "if (pm.response.code === 201) {",
+                  "  var responseBody = pm.response.json();",
+                  "  pm.test(\"registration forces PLAYER and never returns a hash\", function () { pm.expect(responseBody.user).to.be.an(\"object\"); pm.expect(responseBody.user.role).to.eql(\"PLAYER\"); pm.expect(pm.response.text()).not.to.match(/password_hash|\\$2[aby]\\$/i); });",
+                  "  if (responseBody.user && responseBody.user.user_id) pm.collectionVariables.set(\"registeredUserId\", responseBody.user.user_id);",
+                  "}"
                 ]
               }
             }
@@ -280,7 +299,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"school_id\": \"2099-9901\",\n  \"full_name\": \"Postman Test Player\",\n  \"email\": \"postman.player@demo.test\",\n  \"password\": \"Player-Pass-2026\",\n  \"role\": \"ADMIN\"\n}",
+              "raw": "{\n  \"school_id\": \"{{testSchoolId}}\",\n  \"full_name\": \"Postman Test Player\",\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"Player-Pass-2026\",\n  \"role\": \"ADMIN\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -324,7 +343,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"school_id\": \"2099-9901\",\n  \"full_name\": \"Duplicate School\",\n  \"email\": \"different.school@demo.test\",\n  \"password\": \"Player-Pass-2026\"\n}",
+              "raw": "{\n  \"school_id\": \"{{testSchoolId}}\",\n  \"full_name\": \"Duplicate School\",\n  \"email\": \"postman.duplicate-school.{{testEmailSuffix}}@demo.test\",\n  \"password\": \"Player-Pass-2026\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -368,7 +387,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"school_id\": \"2099-9902\",\n  \"full_name\": \"Duplicate Email\",\n  \"email\": \"postman.player@demo.test\",\n  \"password\": \"Player-Pass-2026\"\n}",
+              "raw": "{\n  \"school_id\": \"{{duplicateSchoolId}}\",\n  \"full_name\": \"Duplicate Email\",\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"Player-Pass-2026\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
