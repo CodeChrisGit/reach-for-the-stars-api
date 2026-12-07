@@ -3,7 +3,7 @@
 # Change the two "name" values: they become part of your public address.
 services:
   - type: web
-    name: reach-for-the-stars-api
+    name: reach-for-the-stars-api-ChrisjayBibat
     runtime: node
     plan: free
     region: singapore
@@ -15,7 +15,7 @@ services:
         value: production
       - key: DATABASE_URL
         fromDatabase:
-          name: reach-for-the-stars-api-db
+          name: reach-for-the-stars-api-ChrisjayBibat-db
           property: connectionString
       - key: DB_SSL
         value: "true"
@@ -34,7 +34,7 @@ services:
         sync: false
 
 databases:
-  - name: reach-for-the-stars-api-db
+  - name: reach-for-the-stars-api-ChrisjayBibat-db
     plan: free
     region: singapore
     databaseName: reach_for_the_stars_api
