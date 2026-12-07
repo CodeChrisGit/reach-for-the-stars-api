@@ -15,6 +15,16 @@ https://reach-for-the-stars-api-k4pj.onrender.com/api/v1
 
 Interactive API documentation: [Swagger UI at /docs/](https://reach-for-the-stars-api-k4pj.onrender.com/api/v1/docs/)
 
+## Portfolio
+
+- [Technical specification](docs/technical-spec.md)
+- [Data dictionary](docs/data-dictionary.md)
+- [API reference](docs/api-reference.md)
+- [User guide](docs/user-guide.md)
+- [SE2 handoff](docs/se2-handoff.md)
+- [Architecture and data diagrams](docs/diagrams/)
+- [Changelog](CHANGELOG.md)
+
 ## Tech stack
 
 | Layer | Tool |
@@ -189,12 +199,4 @@ all seated players.
 | npm run db:reset | Empties the database, rebuilds every table and reloads the seed data |
 | npm run check | Runs the same automatic check that GitHub runs after every push |
 
-## Portfolio
 
-- [Technical specification](docs/technical-spec.md)
-- [Data dictionary](docs/data-dictionary.md)
-- [API reference](docs/api-reference.md)
-- [User guide](docs/user-guide.md)
-- [SE2 handoff](docs/se2-handoff.md)
-- [Architecture and data diagrams](docs/diagrams/)
-- [Changelog](CHANGELOG.md)
