@@ -71,3 +71,13 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 - What I would explain to a classmate: A release is more than working code. The portfolio explains the product's purpose, design decisions, use of security and transactions, deployment process, limitations, and evidence. It also gives the SE2 team a clear contract and first-request instructions, so another developer can continue from the same architecture instead of guessing how the API works.
 
 ## M7 · The Test Report
+
+- Dates worked: Dec 17, 2026
+- Goal: Make the Postman demo repeatable from registration through a completed game, and verify the collection.
+- What I built: Updated the Live Render demo flow to register and promote a host, create a question set with a correct answer, register a player, and run a one-question game through the final leaderboard. The collection saves generated credentials, tokens, and IDs in the active Postman environment.
+- AI assistance: Used the Copilot SDK AI assistant in VS Code to help update and debug the Postman collection and environment, including replacing a failing pre-seeded player login with a registration flow.
+- Evidence: Newman 6.2.3 ran the full collection against the local test API: 42 requests, 64 assertions, and 0 failures. The live Render health endpoint returned `ok` with the database `up`; the authenticated collection was not run against Render.
+- Problem I hit: The configured demo player login returned `INVALID_CREDENTIALS` on Render.
+- How I solved it: Registered a demo player with generated unique credentials, then used the returned account to log in and complete the game.
+- Decision I made and why: Generate demo credentials at run time and capture them in the active environment rather than rely on a pre-seeded player account. This avoids requiring manual IDs and passwords in the exported environment.
+- What I would explain to a classmate: Postman scripts can pass data from one request to the next by saving response values into environment variables. Newman can then run and verify the full API flow repeatably against a local test API.
